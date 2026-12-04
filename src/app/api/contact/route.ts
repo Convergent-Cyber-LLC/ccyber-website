@@ -1,14 +1,18 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(req: Request) {
   const { firstName, lastName, email, company, message } = await req.json();
 
   if (!firstName || !email || !message) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({ error: "Contact form is not configured." }, { status: 503 });
+  }
+  const resend = new Resend(apiKey);
 
   const { error } = await resend.emails.send({
     from: "CCYBER Contact Form <onboarding@resend.dev>",
